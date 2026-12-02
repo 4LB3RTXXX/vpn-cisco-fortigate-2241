@@ -1,0 +1,154 @@
+R-SUCURSAL-2241#show running-config
+Building configuration...
+
+Current configuration : 2583 bytes
+!
+! Last configuration change at 06:05:24 UTC Wed Dec 2 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname R-SUCURSAL-2241
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+no ip icmp rate-limit unreachable
+!
+!
+!
+ip dhcp excluded-address 10.22.41.1 10.22.41.9
+ip dhcp excluded-address 10.22.41.101 10.22.41.126
+ip dhcp excluded-address 10.22.41.129 10.22.41.139
+ip dhcp excluded-address 10.22.41.201 10.22.41.254
+!
+ip dhcp pool VLAN30
+ network 10.22.41.0 255.255.255.128
+ default-router 10.22.41.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool VLAN40
+ network 10.22.41.128 255.255.255.128
+ default-router 10.22.41.129
+ dns-server 8.8.8.8
+!
+!
+!
+no ip domain lookup
+ip cef
+no ipv6 cef
+!
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+crypto isakmp policy 10
+ authentication pre-share
+ group 5
+crypto isakmp key Vpn2241M1 address 22.41.5.2
+crypto isakmp keepalive 10 3 periodic
+!
+!
+crypto ipsec transform-set TS-FG esp-des esp-sha-hmac
+ mode tunnel
+!
+!
+!
+crypto map VPN-MAP 10 ipsec-isakmp
+ set peer 22.41.5.2
+ set security-association lifetime seconds 43200
+ set transform-set TS-FG
+ set pfs group5
+ match address VPN-TRAFFIC
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ no ip address
+ shutdown
+ duplex full
+!
+interface FastEthernet1/0
+ description WAN-HACIA-ISP
+ ip address 22.41.6.2 255.255.255.252
+ ip nat outside
+ speed auto
+ duplex auto
+ crypto map VPN-MAP
+!
+interface FastEthernet1/1
+ description TRUNK-HACIA-SWITCH
+ no ip address
+ speed auto
+ duplex auto
+!
+interface FastEthernet1/1.30
+ description VLAN30
+ encapsulation dot1Q 30
+ ip address 10.22.41.1 255.255.255.128
+ ip nat inside
+!
+interface FastEthernet1/1.40
+ description VLAN40
+ encapsulation dot1Q 40
+ ip address 10.22.41.129 255.255.255.128
+ ip access-group BLOQUEO-VLAN40 in
+ ip nat inside
+!
+ip nat inside source list NAT-INTERNET interface FastEthernet1/0 overload
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 22.41.6.1
+!
+ip access-list extended BLOQUEO-VLAN40
+ deny   ip 10.22.41.128 0.0.0.127 10.22.42.0 0.0.0.15
+ permit ip any any
+ip access-list extended NAT-INTERNET
+ deny   ip 10.22.41.0 0.0.0.127 10.22.42.0 0.0.0.15
+ permit ip 10.22.41.0 0.0.0.255 any
+ip access-list extended VPN-TRAFFIC
+ permit ip 10.22.41.0 0.0.0.127 10.22.42.0 0.0.0.15
+!
+!
+!
+!
+control-plane
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login
+!
+!
+end
