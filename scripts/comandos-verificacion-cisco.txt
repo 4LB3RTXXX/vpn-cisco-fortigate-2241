@@ -1,0 +1,24 @@
+Comandos de verificación de los equipos Cisco
+
+== Consola de R-SUCURSAL-2241 ==
+show ip interface brief
+show running-config | section FastEthernet1/1
+show ip dhcp pool
+show ip dhcp binding
+show ip nat translations
+show crypto isakmp policy
+show crypto ipsec transform-set
+show crypto map
+show crypto isakmp sa
+show crypto ipsec sa
+show access-lists NAT-INTERNET
+show access-lists VPN-TRAFFIC
+show access-lists BLOQUEO-VLAN40
+
+== Consola de ISP-2241 ==
+show ip interface brief
+show ip nat translations
+
+== Consola de SW-SUCURSAL-2241 ==
+show vlan brief
+show interfaces trunk
